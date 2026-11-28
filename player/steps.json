@@ -1,0 +1,251 @@
+{
+ "width": 1920,
+ "height": 1080,
+ "fps": 30,
+ "duration": 45.9,
+ "total": 14,
+ "steps": [
+  {
+   "title": "Buka menu navigasi",
+   "desc": "Mulai dari Dashboard. Ketuk ikon menu di kiri atas untuk membuka sidebar."
+  },
+  {
+   "title": "Masuk ke Diagnosis Order",
+   "desc": "Setiap transaksi servis dimulai dari Diagnosis Order (DO). Pilih menu Diagnosis Order (DO) di grup Servis."
+  },
+  {
+   "title": "Buat DO baru",
+   "desc": "Ketuk tombol Tambah DO untuk membuka form diagnosis kendaraan."
+  },
+  {
+   "title": "Pilih pelanggan & kendaraan",
+   "desc": "Cari pelanggan lalu pilih kendaraannya. Kontak, model, dan nomor polisi terisi otomatis. Lengkapi diagnosis."
+  },
+  {
+   "title": "Tentukan kepala mekanik",
+   "desc": "Pilih mekanik yang menangani kendaraan. Koefisien komisinya langsung tampil."
+  },
+  {
+   "title": "Tambah sparepart",
+   "desc": "Ketuk Tambah Sparepart, cari barangnya, pilih, lalu atur qty."
+  },
+  {
+   "title": "Tambah jasa",
+   "desc": "Ketuk Tambah Layanan dan pilih jasa yang dikerjakan. Total DO dihitung otomatis."
+  },
+  {
+   "title": "Simpan Diagnosis Order",
+   "desc": "Periksa total biaya, lalu ketuk Save Diagnosis Order."
+  },
+  {
+   "title": "Approve Purchase Order",
+   "desc": "DO yang di-approve diteruskan ke Purchase Order. Ubah status PO menjadi Approve."
+  },
+  {
+   "title": "Kerjakan Work Order",
+   "desc": "Mekanik mengerjakan Work Order sampai progres 100% dengan status Approve."
+  },
+  {
+   "title": "PI: Proses Pembayaran",
+   "desc": "Di Edit Billing, ubah status PI dari Proses menjadi Proses Pembayaran, lalu ketuk Update PI. Invoice hanya bisa dibuat dari PI berstatus ini."
+  },
+  {
+   "title": "Buat Invoice dari PI",
+   "desc": "Di Tambah Invoice, pilih nomor transaksi dari PI yang berstatus Proses Pembayaran."
+  },
+  {
+   "title": "Pilih Dibayar Lunas",
+   "desc": "Status otomatis menjadi Dibayar dan nominal terisi sesuai Kekurangan. Ketuk Process Invoice."
+  },
+  {
+   "title": "Transaksi pertama selesai!",
+   "desc": "Invoice tercatat Dibayar dan lunas, sehingga PI otomatis berubah menjadi Lunas."
+  }
+ ],
+ "pauses": [
+  {
+   "t": 1.4,
+   "frame": 42,
+   "step": 1,
+   "end": false,
+   "hotspot": [
+    1154.1,
+    111.0
+   ]
+  },
+  {
+   "t": 3.05,
+   "frame": 92,
+   "step": 2,
+   "end": false,
+   "hotspot": [
+    1248.7,
+    603.8
+   ]
+  },
+  {
+   "t": 4.7,
+   "frame": 141,
+   "step": 3,
+   "end": false,
+   "hotspot": [
+    1479.7,
+    951.4
+   ]
+  },
+  {
+   "t": 6.35,
+   "frame": 190,
+   "step": 4,
+   "end": false,
+   "hotspot": [
+    1340.0,
+    482.8
+   ]
+  },
+  {
+   "t": 7.4,
+   "frame": 222,
+   "step": 4,
+   "end": false,
+   "hotspot": [
+    1290.5,
+    589.5
+   ]
+  },
+  {
+   "t": 11.75,
+   "frame": 352,
+   "step": 5,
+   "end": false,
+   "hotspot": [
+    1290.5,
+    626.9
+   ]
+  },
+  {
+   "t": 14.1,
+   "frame": 423,
+   "step": 6,
+   "end": false,
+   "hotspot": [
+    1290.5,
+    626.9
+   ]
+  },
+  {
+   "t": 16.45,
+   "frame": 494,
+   "step": 7,
+   "end": false,
+   "hotspot": [
+    1301.5,
+    239.7
+   ]
+  },
+  {
+   "t": 18.2,
+   "frame": 546,
+   "step": 8,
+   "end": false,
+   "hotspot": [
+    1422.5,
+    954.7
+   ]
+  },
+  {
+   "t": 23.15,
+   "frame": 694,
+   "step": 9,
+   "end": false,
+   "hotspot": [
+    1340.0,
+    540.0
+   ]
+  },
+  {
+   "t": 27.05,
+   "frame": 812,
+   "step": 10,
+   "end": false,
+   "hotspot": null
+  },
+  {
+   "t": 28.95,
+   "frame": 868,
+   "step": 11,
+   "end": false,
+   "hotspot": [
+    1340.0,
+    540.0
+   ]
+  },
+  {
+   "t": 30.0,
+   "frame": 900,
+   "step": 11,
+   "end": false,
+   "hotspot": [
+    1268.5,
+    626.9
+   ]
+  },
+  {
+   "t": 32.25,
+   "frame": 968,
+   "step": 11,
+   "end": false,
+   "hotspot": [
+    1345.5,
+    780.9
+   ]
+  },
+  {
+   "t": 33.9,
+   "frame": 1017,
+   "step": 12,
+   "end": false,
+   "hotspot": [
+    1340.0,
+    405.8
+   ]
+  },
+  {
+   "t": 34.95,
+   "frame": 1048,
+   "step": 12,
+   "end": false,
+   "hotspot": [
+    1323.5,
+    392.6
+   ]
+  },
+  {
+   "t": 37.9,
+   "frame": 1137,
+   "step": 13,
+   "end": false,
+   "hotspot": [
+    1246.5,
+    672.0
+   ]
+  },
+  {
+   "t": 39.95,
+   "frame": 1198,
+   "step": 13,
+   "end": false,
+   "hotspot": [
+    1455.5,
+    956.9
+   ]
+  },
+  {
+   "t": 45.4,
+   "frame": 1362,
+   "step": 14,
+   "end": true,
+   "hotspot": null
+  }
+ ]
+}

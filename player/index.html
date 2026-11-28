@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial · Membuat transaksi pertama — Bengkel POS</title>
+<style>
+  :root {
+    --bg: #f5f5f5; --fg: #0a0a0a; --muted: #737373; --border: #e5e5e5; --card: #ffffff;
+    --bar-h: 92px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  main { flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; }
+  .stage {
+    position: relative;
+    width: min(100%, calc((100vh - var(--bar-h) - 24px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+  }
+  #anim, .overlay { position: absolute; inset: 0; }
+  #anim svg { display: block; }
+  .overlay { pointer-events: none; }
+  .status {
+    position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+    color: var(--muted); font-size: 15px; padding: 24px;
+  }
+  .status a { color: var(--fg); }
+
+  .hotspot {
+    --size: clamp(34px, 3.4vw, 64px);
+    position: absolute; width: var(--size); height: var(--size); translate: -50% -50%;
+    border-radius: 999px; border: 0; padding: 0; cursor: pointer; pointer-events: auto;
+    background: color-mix(in srgb, var(--fg) 22%, transparent);
+    box-shadow: 0 0 0 3px var(--fg);
+  }
+  .hotspot::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    box-shadow: 0 0 0 3px var(--fg); animation: pulse 1.4s ease-out infinite;
+  }
+  .hotspot:focus-visible { outline: 3px solid #2563eb; outline-offset: 6px; }
+  .hotspot[hidden] { display: none; }
+  .hotspot.nudge { animation: nudge .45s ease; }
+  @keyframes pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+  @keyframes nudge { 30% { scale: 1.25; } 60% { scale: .92; } }
+  @media (prefers-reduced-motion: reduce) { .hotspot::after { animation: none; } }
+
+  .bar {
+    height: var(--bar-h); flex: none; border-top: 1px solid var(--border); background: var(--card);
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 0 24px;
+  }
+  .now { min-width: 0; }
+  .now small { display: block; color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .now strong { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .dots { display: flex; gap: 6px; }
+  .dots span { width: 22px; height: 6px; border-radius: 3px; background: var(--border); transition: background .3s; }
+  .dots span.done { background: var(--fg); }
+  .dots span.current { background: color-mix(in srgb, var(--fg) 45%, var(--border)); }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; }
+  button.btn {
+    font: inherit; font-size: 14px; font-weight: 500; height: 40px; padding: 0 16px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--fg);
+  }
+  button.btn.primary { background: var(--fg); color: #fff; border-color: var(--fg); }
+  button.btn:disabled { opacity: .45; cursor: default; }
+  button.btn:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+  @media (max-width: 760px) {
+    :root { --bar-h: 128px; }
+    .bar { grid-template-columns: 1fr auto; grid-template-rows: auto auto; padding: 10px 16px; }
+    .dots { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+    .dots span { width: 14px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="stage" id="stage">
+    <div id="anim" aria-hidden="true"></div>
+    <div class="overlay">
+      <button class="hotspot" id="hotspot" hidden></button>
+    </div>
+    <p class="status" id="status" role="status">Memuat animasi…</p>
+  </div>
+</main>
+
+<nav class="bar" aria-label="Kontrol tutorial">
+  <div class="now" aria-live="polite">
+    <small id="count">Langkah 1 dari 13</small>
+    <strong id="title">Membuat transaksi pertama</strong>
+    <div class="hint" id="hint"></div>
+  </div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="actions">
+    <button class="btn" id="back" type="button">Kembali</button>
+    <button class="btn primary" id="next" type="button">Lanjut</button>
+  </div>
+</nav>
+
+<script src="animation-data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie_svg.min.js"></script>
+<script>
+(function () {
+  const S = window.TUTORIAL_STEPS, P = S.pauses;
+  const $ = (id) => document.getElementById(id);
+  const hotspot = $('hotspot'), status = $('status'), nextBtn = $('next'), backBtn = $('back');
+
+  const dots = $('dots');
+  for (let i = 0; i < S.total; i++) dots.appendChild(document.createElement('span'));
+
+  if (!window.lottie || !window.TUTORIAL_ANIMATION) {
+    status.innerHTML = 'Animasi tidak bisa dimuat (pemutar Lottie butuh koneksi internet).<br>' +
+      'Versi video tersedia di <a href="../render/transaksi-pertama.mp4">render/transaksi-pertama.mp4</a>.';
+    nextBtn.disabled = backBtn.disabled = true;
+    return;
+  }
+
+  const anim = lottie.loadAnimation({
+    container: $('anim'), renderer: 'svg', loop: false, autoplay: false,
+    animationData: window.TUTORIAL_ANIMATION,
+    rendererSettings: { preserveAspectRatio: 'xMidYMid meet' }
+  });
+
+  let idx = -1, playing = false, usedKeyboard = false;
+  // after playSegments() lottie counts goToAndStop frames from the segment start; reset first
+  function seek(frame) { anim.resetSegments(true); anim.goToAndStop(frame, true); }
+
+  function render() {
+    const p = P[idx], step = p ? p.step : 1, s = S.steps[step - 1];
+    $('count').textContent = 'Langkah ' + step + ' dari ' + S.total;
+    $('title').textContent = s.title;
+    [...dots.children].forEach((d, i) => {
+      d.className = i + 1 < step || (p && p.end) ? 'done' : i + 1 === step ? 'current' : '';
+    });
+    const end = p && p.end;
+    nextBtn.textContent = end ? 'Ulangi' : 'Lanjut';
+    nextBtn.disabled = playing;
+    backBtn.disabled = playing || idx <= 0;
+    if (!playing && p && p.hotspot && !end) {
+      hotspot.style.left = (p.hotspot[0] / S.width * 100) + '%';
+      hotspot.style.top = (p.hotspot[1] / S.height * 100) + '%';
+      hotspot.setAttribute('aria-label', 'Ketuk: ' + s.title);
+      hotspot.hidden = false;
+      $('hint').textContent = 'Ketuk titik yang berkedip di layar HP, atau tekan Lanjut.';
+    } else {
+      hotspot.hidden = true;
+      $('hint').textContent = playing ? '' : end ? 'Selesai. Tekan Ulangi untuk memutar dari awal.' : 'Tekan Lanjut untuk meneruskan.';
+    }
+  }
+
+  function play(from, to, target) {
+    playing = true; render();
+    anim.playSegments([from, to], true);
+    anim.__target = target;
+  }
+
+  anim.addEventListener('complete', () => {
+    idx = anim.__target; playing = false;
+    seek(P[idx].frame);
+    render();
+    if (usedKeyboard) (hotspot.hidden ? nextBtn : hotspot).focus({ preventScroll: true });
+  });
+
+  function next() {
+    if (playing) return;
+    if (idx >= P.length - 1) return restart();
+    play(idx < 0 ? 0 : P[idx].frame, P[idx + 1].frame, idx + 1);
+  }
+  function back() {
+    if (playing || idx <= 0) return;
+    idx -= 1; seek(P[idx].frame); render();
+  }
+  function restart() { idx = -1; play(0, P[0].frame, 0); }
+
+  hotspot.addEventListener('click', next);
+  nextBtn.addEventListener('click', next);
+  backBtn.addEventListener('click', back);
+  $('stage').addEventListener('click', (e) => {
+    if (e.target === hotspot || hotspot.hidden) return;
+    hotspot.classList.remove('nudge'); void hotspot.offsetWidth; hotspot.classList.add('nudge');
+  });
+  document.addEventListener('pointerdown', () => { usedKeyboard = false; });
+  document.addEventListener('keydown', (e) => {
+    usedKeyboard = true;
+    if (e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); back(); }
+    else if (e.key.toLowerCase() === 'r') restart();
+  });
+
+  anim.addEventListener('DOMLoaded', () => { status.remove(); restart(); });
+})();
+</script>
+</body>
+</html>
